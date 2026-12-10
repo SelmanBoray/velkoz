@@ -233,7 +233,7 @@ CC BY-SA 4.0; full attribution is in [`docs/DEMO_KORPUS_LISANS.md`](docs/DEMO_KO
 velkoz/        the package: sampler, detector, embedder, store, query parser, search, verifier, UI, CLI
 eval/          frozen query sets and the evaluation runners
 experiments/   one folder per experiment: notes, reports, result JSON (no images or video)
-scripts/       demo-card generator and portable-package builder
+scripts/       portable-package builder
 docs/          demo images, licensing notes and other project documents (Turkish)
 ```
 

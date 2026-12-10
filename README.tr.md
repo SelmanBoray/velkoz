@@ -228,6 +228,6 @@ tam künye [`docs/DEMO_KORPUS_LISANS.md`](docs/DEMO_KORPUS_LISANS.md) dosyasınd
 velkoz/        paket: örnekleyici, dedektör, embedder, depo, sorgu ayrıştırıcı, arama, doğrulayıcı, arayüz, CLI
 eval/          dondurulmuş sorgu setleri ve değerlendirme koşucuları
 experiments/   her deney için bir klasör: notlar, raporlar, sonuç JSON'u (görüntü ve video yok)
-scripts/       demo kartı üreticisi ve taşınabilir paket hazırlayıcı
+scripts/       taşınabilir paket hazırlayıcı
 docs/          demo görselleri, lisans notları ve diğer proje belgeleri
 ```
