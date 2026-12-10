@@ -11,6 +11,10 @@ frame, embedding and query on the machine.
 It is built for the person who has to find the moment something happened in hours of
 recordings: a site manager, a car-park operator, a security officer.
 
+![The Vel'Koz Streamlit UI after the query "beyaz araba" (white car) on the three-clip demo archive: a timeline of three sightings, then result cards with the CLIP score, the YOLO class of the crop, the source clip and time, and the VLM verdict "renk doğru" (colour correct)](docs/demo/arama_beyaz_araba.jpg)
+
+*Screenshot of the running app on the openly licensed demo archive. The UI text is Turkish.*
+
 ## What you can ask
 
 Queries stay in Turkish; the system embeds them directly, with no translation step.
@@ -34,10 +38,14 @@ in this archive, the search returns empty before CLIP is consulted. On the demo 
 *kırmızı bisiklet süren çocuk* ("a child riding a red bicycle") answers *BULUNAMADI* ("not
 found") with the reason "no 'bicycle' was detected in the corpus".
 
+![The same UI after the query "kırmızı bisiklet süren çocuk": no result cards, only the notice "Bulunamadı — Korpusta 'bisiklet' tespit edilmedi — bu nesne kayıtlarda yok" (not found: no bicycle was detected in the corpus, this object is not in the recordings)](docs/demo/bulunamadi_bisiklet.png)
+
 **2. Vision-language verifier.** If the object class exists but the description does not
-match, a local VLM rejects the candidates one by one. *köpek gezdiren adam* ("a man walking a
-dog") gets CLIP candidates, the VLM rejects every one, and the answer is again *BULUNAMADI*: "the
-described object could not be verified in the images".
+match, a local VLM rejects the candidates one by one. On the evaluation archive, *köpek
+gezdiren adam* ("a man walking a dog") gets CLIP candidates, the VLM rejects every one, and the
+answer is again *BULUNAMADI*: "the described object could not be verified in the images". The
+verifier is not perfect: on the three-clip demo archive the same query, in one run, had four
+candidates rejected and one wrong one (a person seated in a vehicle) let through.
 
 ## How it works
 

@@ -10,6 +10,10 @@ anları zaman damgasıyla getirir ve videoyu o saniyeden oynatır. Tek bir orta 
 Saatlerce kayıt içinde bir olayın anını bulmak zorunda kalan kişi için yapıldı: site yöneticisi,
 otopark işletmecisi, güvenlik görevlisi.
 
+![Üç klipli demo arşivinde "beyaz araba" sorgusundan sonra Vel'Koz Streamlit arayüzü: üç görülmelik zaman çizelgesi, ardından CLIP skoru, kırpığın YOLO sınıfı, kaynak klip ve saat ile VLM kararı "renk doğru" yazan sonuç kartları](docs/demo/arama_beyaz_araba.jpg)
+
+*Açık lisanslı demo arşivi üzerinde çalışan uygulamanın ekran görüntüsü.*
+
 ## Neler sorulabilir
 
 Sorgular Türkçe kalır; sistem onları çeviri katmanı olmadan doğrudan gömer.
@@ -32,9 +36,13 @@ sağlayan iki ayrı kontrol var.
 istiyorsa arama CLIP'e sorulmadan boş döner. Demo arşivinde *kırmızı bisiklet süren çocuk*
 sorgusunun cevabı *BULUNAMADI*'dır, gerekçesi "Korpusta 'bisiklet' tespit edilmedi".
 
+![Aynı arayüz "kırmızı bisiklet süren çocuk" sorgusundan sonra: sonuç kartı yok, yalnız "Bulunamadı — Korpusta 'bisiklet' tespit edilmedi — bu nesne kayıtlarda yok" bildirimi](docs/demo/bulunamadi_bisiklet.png)
+
 **2. Görsel-dil doğrulayıcı.** Nesne sınıfı arşivde var ama tarif tutmuyorsa yerel bir VLM
-adayları tek tek eler. *köpek gezdiren adam* sorgusu CLIP adayları bulur, VLM hepsini eler ve
-cevap yine *BULUNAMADI* olur: "VLM: tanımlanan nesne görüntülerde doğrulanamadı".
+adayları tek tek eler. Değerlendirme arşivinde *köpek gezdiren adam* sorgusu CLIP adayları
+bulur, VLM hepsini eler ve cevap yine *BULUNAMADI* olur: "VLM: tanımlanan nesne görüntülerde
+doğrulanamadı". Doğrulayıcı kusursuz değil: üç klipli demo arşivinde aynı sorgu bir denemede
+dört adayı eledi, birini (araç içinde oturan bir kişi) yanlışlıkla geçirdi.
 
 ## Nasıl çalışır
 
