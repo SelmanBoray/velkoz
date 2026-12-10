@@ -11,12 +11,6 @@ frame, embedding and query on the machine.
 It is built for the person who has to find the moment something happened in hours of
 recordings: a site manager, a car-park operator, a security officer.
 
-<p align="center">
-  <img src="docs/demo/03_beyaz_araba.png" alt="Query 'beyaz araba' (white car): four white cars found, each with its score and source clip" width="900">
-</p>
-<p align="center"><sub>Query <code>beyaz araba</code> ("white car"). Candidates come from CLIP retrieval; the colour is
-then confirmed by a vision-language model. Demo footage: US DOT/FHWA NGSIM and Wikimedia Commons, CC BY-SA 4.0.</sub></p>
-
 ## What you can ask
 
 Queries stay in Turkish; the system embeds them directly, with no translation step.
@@ -36,38 +30,23 @@ A similarity search always returns *something*. Vel'Koz has two separate checks 
 return nothing when the archive does not contain what was asked for.
 
 **1. Object inventory gate.** If the query names an object class the detector has never seen
-in this archive, the search returns empty before CLIP is consulted:
-
-<p align="center"><img src="docs/demo/05_negatif_bisiklet.png" alt="Query 'kırmızı bisiklet süren çocuk' returns NOT FOUND: no bicycle was detected in the corpus" width="760"></p>
+in this archive, the search returns empty before CLIP is consulted. On the demo archive,
+*kırmızı bisiklet süren çocuk* ("a child riding a red bicycle") answers *BULUNAMADI* ("not
+found") with the reason "no 'bicycle' was detected in the corpus".
 
 **2. Vision-language verifier.** If the object class exists but the description does not
-match, a local VLM rejects the candidates one by one:
-
-<p align="center"><img src="docs/demo/04_negatif_kopek.png" alt="Query 'köpek gezdiren adam' (man walking a dog) returns NOT FOUND after the VLM rejected every candidate" width="760"></p>
-
-<sub>"BULUNAMADI" means "not found". The second message reads "VLM: the described object could not be verified in the images."</sub>
+match, a local VLM rejects the candidates one by one. *köpek gezdiren adam* ("a man walking a
+dog") gets CLIP candidates, the VLM rejects every one, and the answer is again *BULUNAMADI*: "the
+described object could not be verified in the images".
 
 ## How it works
 
-```mermaid
-flowchart TD
-    subgraph Offline["Indexing (offline)"]
-        V[Video files] --> S[Frame sampling<br/>motion gate · cumulative-change dedup · OSD mask]
-        S --> Y[YOLO11m at 1280 px<br/>person and vehicle crops]
-        S --> E[jina-clip-v2<br/>frame and crop embeddings]
-        Y --> E
-        E --> Q[(Qdrant<br/>embedded, on disk)]
-    end
-
-    subgraph Online["Query time"]
-        T["Turkish query<br/>'dün gece giren siyah SUV'"] --> P[Rule-based parser<br/>time phrase · intent · not-found gate]
-        P --> EM[Query embedding]
-        EM --> Q
-        Q --> R[Top-k candidates<br/>frame or crop + timestamp]
-        R --> VLM[qwen2.5vl:3b via Ollama<br/>atomic yes/no checks]
-        VLM --> UI[Streamlit UI<br/>live badges · play from that second]
-    end
-```
+Indexing runs once per archive: frames are sampled from each video, YOLO11m finds people and
+vehicles in them, and jina-clip-v2 embeds both the whole frames and each person or vehicle crop
+into an on-disk Qdrant store. At query time a rule-based parser takes the time phrase and the
+intent out of the Turkish query and applies the not-found gate; the rest is embedded and
+matched against the store, and the top candidates go to `qwen2.5vl:3b` (through Ollama) for
+yes/no checks while the Streamlit UI already shows them.
 
 - **Turkish without translation.** `jinaai/jina-clip-v2` (1024-d, multilingual) embeds the
   Turkish query straight into the image space ([`velkoz/embedder.py`](velkoz/embedder.py)).

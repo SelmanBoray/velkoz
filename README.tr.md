@@ -10,12 +10,6 @@ anları zaman damgasıyla getirir ve videoyu o saniyeden oynatır. Tek bir orta 
 Saatlerce kayıt içinde bir olayın anını bulmak zorunda kalan kişi için yapıldı: site yöneticisi,
 otopark işletmecisi, güvenlik görevlisi.
 
-<p align="center">
-  <img src="docs/demo/03_beyaz_araba.png" alt="'beyaz araba' sorgusu: skoru ve kaynak klibiyle dört beyaz araba" width="900">
-</p>
-<p align="center"><sub><code>beyaz araba</code> sorgusu. Adaylar CLIP aramasından gelir; renk ardından bir görsel-dil
-modeliyle doğrulanır. Demo görüntüleri: US DOT/FHWA NGSIM ve Wikimedia Commons, CC BY-SA 4.0.</sub></p>
-
 ## Neler sorulabilir
 
 Sorgular Türkçe kalır; sistem onları çeviri katmanı olmadan doğrudan gömer.
@@ -35,36 +29,21 @@ Benzerlik araması her zaman *bir şey* döndürür. Vel'Koz'da, arşivde aranan
 sağlayan iki ayrı kontrol var.
 
 **1. Nesne envanteri kapısı.** Sorgu, dedektörün bu arşivde hiç görmediği bir nesne sınıfı
-istiyorsa arama CLIP'e sorulmadan boş döner:
-
-<p align="center"><img src="docs/demo/05_negatif_bisiklet.png" alt="'kırmızı bisiklet süren çocuk' sorgusu BULUNAMADI döner: korpusta bisiklet tespit edilmedi" width="760"></p>
+istiyorsa arama CLIP'e sorulmadan boş döner. Demo arşivinde *kırmızı bisiklet süren çocuk*
+sorgusunun cevabı *BULUNAMADI*'dır, gerekçesi "Korpusta 'bisiklet' tespit edilmedi".
 
 **2. Görsel-dil doğrulayıcı.** Nesne sınıfı arşivde var ama tarif tutmuyorsa yerel bir VLM
-adayları tek tek eler:
-
-<p align="center"><img src="docs/demo/04_negatif_kopek.png" alt="'köpek gezdiren adam' sorgusu, VLM tüm adayları eledikten sonra BULUNAMADI döner" width="760"></p>
+adayları tek tek eler. *köpek gezdiren adam* sorgusu CLIP adayları bulur, VLM hepsini eler ve
+cevap yine *BULUNAMADI* olur: "VLM: tanımlanan nesne görüntülerde doğrulanamadı".
 
 ## Nasıl çalışır
 
-```mermaid
-flowchart TD
-    subgraph Offline["İndeksleme (çevrimdışı)"]
-        V[Video dosyaları] --> S[Kare örnekleme<br/>hareket kapısı · birikimli değişim dedup · OSD maskesi]
-        S --> Y[YOLO11m, 1280 px<br/>insan ve araç kırpıkları]
-        S --> E[jina-clip-v2<br/>kare ve kırpık embedding]
-        Y --> E
-        E --> Q[(Qdrant<br/>gömülü, diskte)]
-    end
-
-    subgraph Online["Sorgu anı"]
-        T["Türkçe sorgu<br/>'dün gece giren siyah SUV'"] --> P[Kural tabanlı ayrıştırıcı<br/>zaman ifadesi · niyet · bulunamadı kapısı]
-        P --> EM[Sorgu embedding]
-        EM --> Q
-        Q --> R[Top-k aday<br/>kare veya kırpık + zaman damgası]
-        R --> VLM[qwen2.5vl:3b, Ollama<br/>atomik evet/hayır soruları]
-        VLM --> UI[Streamlit arayüzü<br/>canlı rozetler · o saniyeden oynat]
-    end
-```
+İndeksleme arşiv başına bir kez çalışır: her videodan kareler örneklenir, YOLO11m bu karelerde
+insan ve araçları bulur, jina-clip-v2 hem tam kareleri hem her insan ya da araç kırpığını diskteki
+bir Qdrant deposuna gömer. Sorgu anında kural tabanlı ayrıştırıcı Türkçe sorgudan zaman ifadesini
+ve niyeti ayırır, bulunamadı kapısını uygular; kalan kısım gömülüp depoyla eşleştirilir, en iyi
+adaylar Streamlit arayüzünde hemen görünürken `qwen2.5vl:3b`'ye (Ollama üzerinden) evet/hayır
+sorularıyla doğrulatılır.
 
 - **Çevirisiz Türkçe.** `jinaai/jina-clip-v2` (1024 boyut, çok dilli) Türkçe sorguyu doğrudan
   görüntü uzayına gömer ([`velkoz/embedder.py`](velkoz/embedder.py)).
